@@ -17,9 +17,10 @@
 
 ## 功能特性
 
+- **智能多开**：每运行一次自动创建下一个实例，最多 4 个实例
 - **完全隔离**：每个实例拥有独立的配置、插件、登录状态和工作区历史
-- **多种方案**：支持应用复制、命令行快速启动、独立启动器
-- **个性图标**：8 种配色方案，轻松区分不同实例
+- **自动配色**：每个实例自动分配唯一图标颜色，绝不重复
+- **多种方案**：支持多开管理、应用复制、命令行快速启动、独立启动器
 - **安全可靠**：保留 Hardened Runtime，不影响系统安全
 
 ## 适用场景
@@ -33,18 +34,41 @@
 
 ## 快速开始
 
-### 方案一：一键复制应用（推荐）
+### 方案一：智能多开（推荐）
+
+每运行一次自动创建下一个 Trae 实例，最多 4 个，每个图标颜色不同：
 
 ```bash
-git clone https://github.com/yourusername/DualTrae.git
+git clone https://github.com/MaiwulanjiangMaiming/DualTrae.git
 cd DualTrae
+chmod +x add-instance.sh
+./add-instance.sh        # 创建实例 2（DualTrae CN · 极光蓝）
+./add-instance.sh        # 创建实例 3（TriTrae CN · 霓虹粉）
+./add-instance.sh        # 创建实例 4（QuadTrae CN · 熔岩橙）
+./add-instance.sh        # 已达上限，提示并退出
+```
+
+脚本会自动检测已有实例，补齐空缺编号，并给每个实例分配**固定且不重复**的图标颜色。
+
+| 实例 | 应用名 | Bundle ID | 图标配色 |
+|:---:|:---|:---|:---|
+| 1 | Trae CN（原版） | `cn.trae.app` | 原版绿色 |
+| 2 | DualTrae CN | `cn.trae.app.dual` | Aurora 极光蓝 |
+| 3 | TriTrae CN | `cn.trae.app.tri` | Neon 霓虹粉 |
+| 4 | QuadTrae CN | `cn.trae.app.quad` | Lava 熔岩橙 |
+
+> 自定义图标需要 Python 依赖：`pip install Pillow numpy`。若未安装，脚本会跳过图标步骤但应用仍可正常使用。
+
+### 方案二：一键复制单个应用
+
+```bash
 chmod +x install.sh
 ./install.sh
 ```
 
 执行后会在 `/Applications` 目录创建 `DualTrae CN.app`，与原版 Trae CN 完全独立。
 
-### 方案二：命令行快速启动
+### 方案三：命令行快速启动
 
 ```bash
 chmod +x launch.sh
@@ -53,7 +77,7 @@ chmod +x launch.sh
 
 不创建独立应用，直接启动第二个 Trae 实例。两个实例共用同一个 App 包。
 
-### 方案三：创建独立启动器
+### 方案四：创建独立启动器
 
 ```bash
 chmod +x create-launcher.sh
@@ -66,14 +90,17 @@ chmod +x create-launcher.sh
 
 ## 更换图标颜色
 
-先执行方案一创建 DualTrae CN.app，然后：
+为任意已存在的 Trae 实例单独生成图标：
 
 ```bash
 pip install Pillow numpy
+# 交互模式
 python3 generate-icon.py
+# 或直接指定目标应用和配色
+python3 generate-icon.py "/Applications/TriTrae CN.app" neon
 ```
 
-按提示选择配色方案：
+可选配色方案：
 
 | 编号 | 配色 | 风格 |
 |:---:|:---|:---|
@@ -177,18 +204,30 @@ sudo touch "/Applications/DualTrae CN.app" && sudo killall Dock
 
 - **Trae CN** — 登录第一个账号 / 处理第一个项目
 - **DualTrae CN** — 登录第二个账号 / 处理第二个项目
+- **TriTrae CN** — 登录第三个账号 / 处理第三个项目
+- **QuadTrae CN** — 登录第四个账号 / 处理第四个项目
 
-两个应用的通知是独立的，图标不同，一眼就能区分。通知设置可在系统设置中分别配置。
+各应用的通知相互独立，图标颜色不同，一眼就能区分。通知设置可在系统设置中分别配置。
 
-> **Trae 更新后**：DualTrae CN 不会自动更新。建议重新运行 `install.sh`，以确保基于最新版本。
+> **Trae 更新后**：复制的实例不会自动更新。建议重新运行 `add-instance.sh`（或 `install.sh`）以基于最新版本。
 
 ---
 
 ## 卸载
 
+卸载单个实例：
+
 ```bash
-sudo rm -rf "/Applications/DualTrae CN.app"
-rm -rf ~/Library/Application Support/DualTrae CN
+# 例如卸载实例 3
+sudo rm -rf "/Applications/TriTrae CN.app"
+rm -rf ~/Library/Application\ Support/TriTrae\ CN
+```
+
+卸载所有复制的实例：
+
+```bash
+sudo rm -rf "/Applications/DualTrae CN.app" "/Applications/TriTrae CN.app" "/Applications/QuadTrae CN.app"
+rm -rf ~/Library/Application\ Support/DualTrae\ CN ~/Library/Application\ Support/TriTrae\ CN ~/Library/Application\ Support/QuadTrae\ CN
 ```
 
 ---

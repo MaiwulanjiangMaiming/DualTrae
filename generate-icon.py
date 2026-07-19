@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """
-Icon generator for DualTrae CN.
+Icon generator for Trae multi-instance apps.
 Recolors the original Trae CN icon while preserving its structure.
-Original: black rounded square + green border + green diamond
-New: same structure, different colors
+
+Usage:
+    python3 generate-icon.py                    # Interactive mode
+    python3 generate-icon.py <target_app> <scheme>
+    python3 generate-icon.py "/Applications/DualTrae CN.app" aurora
 """
 
 import sys
@@ -65,10 +68,39 @@ SCHEMES = {
     },
 }
 
+# Icon resource filename inside the app bundle.
+# Trae CN stores the icon under Contents/Resources/ as AppIcon.icns
+ICON_RESOURCE = "AppIcon.icns"
+
+
+def find_source_icon():
+    """Locate the original icon of Trae CN."""
+    candidates = [
+        "/Applications/Trae CN.app/Contents/Resources/AppIcon.icns",
+        "/Applications/Trae CN.app/Contents/Resources/Trae CN.icns",
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def find_target_icon_slot(target_app):
+    """Locate the icon resource path inside a target app bundle."""
+    res_dir = f"{target_app}/Contents/Resources"
+    if os.path.exists(f"{res_dir}/{ICON_RESOURCE}"):
+        return f"{res_dir}/{ICON_RESOURCE}"
+    # Fallback: reuse whatever .icns exists
+    if os.path.isdir(res_dir):
+        for f in os.listdir(res_dir):
+            if f.endswith(".icns"):
+                return f"{res_dir}/{f}"
+    return f"{res_dir}/{ICON_RESOURCE}"
+
 
 def generate_icon(src_icns_path, dst_icns_path, scheme_key="aurora"):
     scheme = SCHEMES[scheme_key]
-    tmp_dir = tempfile.mkdtemp(prefix="dualtrae_icon_")
+    tmp_dir = tempfile.mkdtemp(prefix="trae_icon_")
 
     try:
         tmp_png = os.path.join(tmp_dir, "icon_1024.png")
@@ -150,54 +182,61 @@ def generate_icon(src_icns_path, dst_icns_path, scheme_key="aurora"):
 
 
 def main():
-    src = "/Applications/Trae CN.app/Contents/Resources/Trae CN.icns"
-
-    if not os.path.exists(src):
-        print(f"Error: source icon not found: {src}")
+    src = find_source_icon()
+    if not src:
+        print("Error: source icon not found. Please install Trae CN first.")
         sys.exit(1)
 
-    dst = "/Applications/DualTrae CN.app/Contents/Resources/AppIcon.icns"
+    # CLI mode: generate-icon.py <target_app> <scheme>
+    if len(sys.argv) == 3:
+        target_app = sys.argv[1]
+        scheme_key = sys.argv[2]
+        if scheme_key not in SCHEMES:
+            print(f"Error: unknown scheme '{scheme_key}'")
+            print(f"Available: {', '.join(SCHEMES.keys())}")
+            sys.exit(1)
+        if not os.path.isdir(target_app):
+            print(f"Error: target app not found: {target_app}")
+            sys.exit(1)
+        dst = find_target_icon_slot(target_app)
+        ok = generate_icon(src, dst, scheme_key)
+        sys.exit(0 if ok else 1)
 
+    # Interactive mode
     print("")
-    print("  DualTrae Icon Generator")
+    print("  Trae Icon Generator")
     print("")
     print("  Choose a color scheme:")
     print("")
-    print("    1) Aurora  — Aurora Blue")
-    print("    2) Neon    — Neon Pink")
-    print("    3) Lava    — Lava Orange")
-    print("    4) Cyber   — Cyber Purple")
-    print("    5) Ocean   — Ocean Cyan")
-    print("    6) Sunset  — Sunset Red")
-    print("    7) Forest  — Forest Green")
-    print("    8) Gold    — Luxury Gold")
+    items = list(SCHEMES.items())
+    for i, (key, s) in enumerate(items, 1):
+        print(f"    {i}) {s['name']:<8} — {key}")
     print("")
 
     choice = input("  Enter number [1-8, default 1]: ").strip()
+    try:
+        idx = int(choice) - 1 if choice else 0
+        scheme_key = items[idx][0]
+    except (ValueError, IndexError):
+        scheme_key = "aurora"
 
-    scheme_map = {
-        "1": "aurora",
-        "2": "neon",
-        "3": "lava",
-        "4": "cyber",
-        "5": "ocean",
-        "6": "sunset",
-        "7": "forest",
-        "8": "gold",
-    }
+    target_app = input("  Target app path (e.g. /Applications/DualTrae CN.app): ").strip()
+    if not target_app:
+        target_app = "/Applications/DualTrae CN.app"
+    if not os.path.isdir(target_app):
+        print(f"Error: target app not found: {target_app}")
+        sys.exit(1)
 
-    scheme = scheme_map.get(choice, "aurora")
-
+    dst = find_target_icon_slot(target_app)
     print("")
-    success = generate_icon(src, dst, scheme)
+    ok = generate_icon(src, dst, scheme_key)
 
-    if success:
-        os.system("touch /Applications/DualTrae\\ CN.app")
+    if ok:
+        os.system(f'touch "{target_app}"')
         os.system("killall Dock 2>/dev/null")
         print("")
-        print("  Icon applied! Check Launchpad for DualTrae CN")
-    else:
-        sys.exit(1)
+        print("  Icon applied!")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

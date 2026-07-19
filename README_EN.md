@@ -17,9 +17,10 @@ Duplicate and modify Bundle Identifier for truly independent Trae instances with
 
 ## Features
 
+- **Smart Multi-Instance**: Run once to create the next instance, up to 4 total
 - **Fully Isolated**: Each instance has independent settings, plugins, login state, and workspace history
-- **Multiple Methods**: App duplication, CLI quick launch, and standalone launcher
-- **Custom Icons**: 8 color schemes to easily distinguish different instances
+- **Auto Coloring**: Each instance gets a unique, non-repeating icon color
+- **Multiple Methods**: Multi-instance manager, app duplication, CLI quick launch, standalone launcher
 - **Safe & Secure**: Preserves Hardened Runtime, no system security compromise
 
 ## Use Cases
@@ -33,18 +34,41 @@ Duplicate and modify Bundle Identifier for truly independent Trae instances with
 
 ## Quick Start
 
-### Method 1: One-Click App Duplication (Recommended)
+### Method 1: Smart Multi-Instance (Recommended)
+
+Run once to create the next Trae instance automatically (up to 4), each with a different icon color:
 
 ```bash
-git clone https://github.com/yourusername/DualTrae.git
+git clone https://github.com/MaiwulanjiangMaiming/DualTrae.git
 cd DualTrae
+chmod +x add-instance.sh
+./add-instance.sh        # create instance 2 (DualTrae CN · Aurora Blue)
+./add-instance.sh        # create instance 3 (TriTrae CN · Neon Pink)
+./add-instance.sh        # create instance 4 (QuadTrae CN · Lava Orange)
+./add-instance.sh        # max reached, exits with a notice
+```
+
+The script auto-detects existing instances, fills the first empty slot, and assigns a **fixed, non-repeating** icon color to each.
+
+| # | App Name | Bundle ID | Icon Color |
+|---|----------|-----------|------------|
+| 1 | Trae CN (original) | `cn.trae.app` | Original green |
+| 2 | DualTrae CN | `cn.trae.app.dual` | Aurora Blue |
+| 3 | TriTrae CN | `cn.trae.app.tri` | Neon Pink |
+| 4 | QuadTrae CN | `cn.trae.app.quad` | Lava Orange |
+
+> Custom icons require Python deps: `pip install Pillow numpy`. If missing, the icon step is skipped but the app still works.
+
+### Method 2: One-Click App Duplication
+
+```bash
 chmod +x install.sh
 ./install.sh
 ```
 
 This creates `DualTrae CN.app` in `/Applications`, completely independent from the original Trae CN.
 
-### Method 2: CLI Quick Launch
+### Method 3: CLI Quick Launch
 
 ```bash
 chmod +x launch.sh
@@ -53,7 +77,7 @@ chmod +x launch.sh
 
 Launches a second Trae instance without creating a separate app. Both instances share the same app bundle.
 
-### Method 3: Create Standalone Launcher
+### Method 4: Create Standalone Launcher
 
 ```bash
 chmod +x create-launcher.sh
@@ -66,14 +90,17 @@ Creates an independent Automator app with its own icon in the Dock.
 
 ## Custom Icon Colors
 
-After creating DualTrae CN.app with Method 1, run:
+Generate an icon for any existing Trae instance:
 
 ```bash
 pip install Pillow numpy
+# interactive mode
 python3 generate-icon.py
+# or specify target app and scheme directly
+python3 generate-icon.py "/Applications/TriTrae CN.app" neon
 ```
 
-Choose a color scheme:
+Available color schemes:
 
 | # | Scheme | Style |
 |---|--------|-------|
@@ -177,18 +204,30 @@ This means:
 
 - **Trae CN** — Log in to first account / work on first project
 - **DualTrae CN** — Log in to second account / work on second project
+- **TriTrae CN** — Log in to third account / work on third project
+- **QuadTrae CN** — Log in to fourth account / work on fourth project
 
-Notifications are independent between the two apps. Different icons make them easy to tell apart. Notification settings can be configured separately in System Settings.
+Notifications are independent between apps. Different icon colors make them easy to tell apart. Notification settings can be configured separately in System Settings.
 
-> **After Trae updates**: DualTrae CN won't auto-update. Re-run `install.sh` to ensure it's based on the latest version.
+> **After Trae updates**: Duplicated instances won't auto-update. Re-run `add-instance.sh` (or `install.sh`) to rebuild from the latest version.
 
 ---
 
 ## Uninstall
 
+Remove a single instance:
+
 ```bash
-sudo rm -rf "/Applications/DualTrae CN.app"
-rm -rf ~/Library/Application Support/DualTrae CN
+# e.g. remove instance 3
+sudo rm -rf "/Applications/TriTrae CN.app"
+rm -rf ~/Library/Application\ Support/TriTrae\ CN
+```
+
+Remove all duplicated instances:
+
+```bash
+sudo rm -rf "/Applications/DualTrae CN.app" "/Applications/TriTrae CN.app" "/Applications/QuadTrae CN.app"
+rm -rf ~/Library/Application\ Support/DualTrae\ CN ~/Library/Application\ Support/TriTrae\ CN ~/Library/Application\ Support/QuadTrae\ CN
 ```
 
 ---
